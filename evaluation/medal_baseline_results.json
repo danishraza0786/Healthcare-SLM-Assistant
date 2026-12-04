@@ -1,0 +1,12 @@
+{
+    "baseline": "Training majority-label lookup",
+    "training_records": 3000000,
+    "training_invalid": 0,
+    "unique_abbreviations": 5454,
+    "test_records": 1000000,
+    "test_invalid": 0,
+    "covered": 1000000,
+    "correct": 331682,
+    "exact_match_accuracy_percent": 33.17,
+    "coverage_percent": 100.0
+}

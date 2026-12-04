@@ -1,0 +1,109 @@
+{
+    "total_records": 1000000,
+    "valid_records": 1000000,
+    "invalid_locations": 0,
+    "unique_labels": 22555,
+    "accuracy": "Not calculated - extraction validation only",
+    "examples": [
+        {
+            "abbreviation": "FRC",
+            "expected": "functional residual capacity",
+            "location": 89
+        },
+        {
+            "abbreviation": "PG",
+            "expected": "pyogenic granuloma",
+            "location": 34
+        },
+        {
+            "abbreviation": "PE",
+            "expected": "phosphorylethanolamine",
+            "location": 97
+        },
+        {
+            "abbreviation": "SE",
+            "expected": "stress echocardiography",
+            "location": 47
+        },
+        {
+            "abbreviation": "SMR",
+            "expected": "severe mental retardation",
+            "location": 57
+        },
+        {
+            "abbreviation": "MBL",
+            "expected": "metallobetalactamase",
+            "location": 99
+        },
+        {
+            "abbreviation": "AFC",
+            "expected": "antral follicle count",
+            "location": 43
+        },
+        {
+            "abbreviation": "TI",
+            "expected": "thalassemia intermedia",
+            "location": 160
+        },
+        {
+            "abbreviation": "EC",
+            "expected": "electrochemical",
+            "location": 3
+        },
+        {
+            "abbreviation": "EM",
+            "expected": "eye movement",
+            "location": 57
+        },
+        {
+            "abbreviation": "MC",
+            "expected": "magnocellular",
+            "location": 196
+        },
+        {
+            "abbreviation": "Pr",
+            "expected": "prealbumin",
+            "location": 33
+        },
+        {
+            "abbreviation": "EF",
+            "expected": "enteral feeding",
+            "location": 40
+        },
+        {
+            "abbreviation": "CPPs",
+            "expected": "cellpenetrating peptides",
+            "location": 0
+        },
+        {
+            "abbreviation": "DM",
+            "expected": "patients with diabetes mellitus",
+            "location": 72
+        },
+        {
+            "abbreviation": "EPEC",
+            "expected": "enteropathogenic",
+            "location": 64
+        },
+        {
+            "abbreviation": "CTC",
+            "expected": "computed tomographic colonography",
+            "location": 102
+        },
+        {
+            "abbreviation": "ONH",
+            "expected": "optic nerve hypoplasia",
+            "location": 14
+        },
+        {
+            "abbreviation": "FHV",
+            "expected": "feline herpesvirus",
+            "location": 74
+        },
+        {
+            "abbreviation": "CS",
+            "expected": "strain",
+            "location": 10
+        }
+    ]
+}

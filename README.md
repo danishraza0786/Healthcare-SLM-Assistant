@@ -1,92 +1,53 @@
-# Healthcare AI Assistant
+# Healthcare SLM Assistant
 
-An AI-powered healthcare report assistant that helps users understand medical reports in simple English and Hindi language.
+## Project Overview
+An offline clinical documentation assistant designed to simplify clinician-authored medical text into simple English and Hindi.
 
-## Features
+The system focuses on clinical abbreviation resolution and documentation simplification. It does not provide diagnosis or treatment recommendations.
 
-- Medical report text analysis
-- PDF report upload and text extraction
-- Medical report image analysis using Gemini Vision
-- **OCR text extraction using Tesseract (Pytesseract) as a fallback**
-- AI-powered chatbot for healthcare-related questions
-- English and Hindi explanations
-- Voice input using browser speech recognition
-- Responsive and user-friendly interface
+## Key Features
+- Clinical abbreviation resolution using rule-based processing.
+- Simple English output.
+- Basic Hindi translation.
+- Ambiguous abbreviation detection.
+- Clinician review warning.
+- Offline command-line demonstration.
 
-## Technologies Used
+## Technologies
+- Python 3.12
+- Flask
+- Python Regular Expressions
+- Hugging Face Transformers
+- PyTorch (experimental model testing)
 
-- **Frontend:** HTML, CSS, JavaScript
-- **Backend:** Python, Flask
-- **AI:** Google Gemini API
-- **PDF Processing:** PyPDF
-- **Image Processing:** Pillow, Pytesseract, Tesseract OCR
+## Datasets
+- MeDAL: 3,000,000 training records and 1,000,000 test records.
+- Indian clinical abbreviation test set: 100 manually curated examples.
 
-## Project Structure
+## Evaluation Results
 
-```text
-Healthcare-AI-Assistant/
-├── app.py
-├── backend.py
-├── requirements.txt
-├── templates/
-│   └── index.html
-└── static/
-    ├── style.css
-    └── script.js
-```
+### MeDAL
+- Baseline: Training majority-label lookup.
+- Training records: 3,000,000.
+- Test records: 1,000,000.
+- Exact-match accuracy: 33.17%.
+- Coverage: 100%.
 
-## Installation and Setup
+### Indian Abbreviation Test
+- Test examples: 100.
+- Passed: 100.
+- Failed: 0.
 
-1. Clone the repository:
+Note: The 100/100 result measures agreement with the current hand-curated expected outputs. It does not establish clinical accuracy.
 
-```bash
-git clone https://github.com/danishraza0786/Healthcare-AI-Assistant.git
-```
+## Model Safety
+The local Qwen2.5-0.5B-Instruct model was experimentally tested. It produced unsafe changes to medication schedules and numerical information in some examples. Therefore, it is not enabled for clinical use.
 
-2. Open the project folder:
+## Run the Offline Demo
 
-```bash
-cd Healthcare-AI-Assistant
-```
-
-3. Create a virtual environment:
+1. Create and activate a Python virtual environment.
+2. Install the required dependencies.
+3. Run:
 
 ```bash
-python -m venv venv
-```
-
-4. Activate the environment on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-5. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-6. Create a `.env` file and add your Gemini API key:
-
-```env
-GEMINI_API_KEY=your_api_key_here
-```
-
-7. Run the application:
-
-```bash
-python app.py
-```
-
-8. Open `http://127.0.0.1:5000` in your browser.
-
-## Disclaimer
-
-This project is designed for educational and informational purposes only. It does not replace professional medical advice, diagnosis, or treatment.
-
-## Author
-
-**Danish Raza**
-
-GitHub: [https://github.com/danishraza0786](https://github.com/danishraza0786)
+python demo.py

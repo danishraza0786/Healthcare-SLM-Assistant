@@ -1,14 +1,17 @@
+﻿
+"""
+Healthcare SLM Assistant - Rule-Based Baseline
+Experimental only. Clinician verification is mandatory.
+"""
 
 import re
 
-# Common clinical abbreviations
 ABBREVIATIONS = {
     "BD": "twice daily",
     "BID": "twice daily",
     "TDS": "three times daily",
     "TID": "three times daily",
     "QID": "four times daily",
-    "HS": "at bedtime",
     "SOS": "if needed",
     "PRN": "as needed",
     "PO": "by mouth",
@@ -16,33 +19,19 @@ ABBREVIATIONS = {
     "PC": "after meals"
 }
 
-# Ambiguous abbreviations: possible meanings need verification
 AMBIGUOUS_ABBREVIATIONS = {
-    "OD": [
-        "Once daily (दिन में एक बार)",
-        "Right eye (दाहिनी आँख)"
-    ],
-    "QD": [
-        "Once daily (दिन में एक बार)"
-    ],
-    "U": [
-        "Unit (यूनिट)"
-    ],
-    "IU": [
-        "International Unit (अंतरराष्ट्रीय यूनिट)"
-    ],
-    "MS": [
-        "Multiple possible meanings; verify with a healthcare professional."
-    ]
+    "OD": ["Once daily", "Right eye"],
+    "QD": ["Once daily"],
+    "U": ["Unit"],
+    "IU": ["International Unit"],
+    "MS": ["Multiple possible meanings"],
+    "HS": ["At bedtime or other meanings; verify context"]
 }
 
-# Hindi translations
 HINDI_TRANSLATIONS = {
-    "Take medicine": "दवा लें",
     "twice daily": "दिन में दो बार",
     "three times daily": "दिन में तीन बार",
     "four times daily": "दिन में चार बार",
-    "at bedtime": "सोने से पहले",
     "if needed": "जरूरत पड़ने पर",
     "as needed": "जरूरत के अनुसार",
     "by mouth": "मुंह से",
@@ -50,111 +39,104 @@ HINDI_TRANSLATIONS = {
     "after meals": "खाना खाने के बाद"
 }
 
-# Medical keywords
 MEDICAL_KEYWORDS = {
     "medicine", "medication", "tablet", "capsule",
     "prescription", "patient", "doctor", "nurse",
     "hospital", "medical", "treatment", "dose",
     "clinical", "pharmacy", "drug", "take",
-    "eye", "drops", "ointment"
+    "eye", "drops", "ointment", "injection",
+    "medication", "diagnosis", "mg", "ml"
 }
 
-# Non-medical keywords
 NON_MEDICAL_KEYWORDS = {
     "music", "musical", "school", "computer",
-    "poster", "lesson", "classroom"
+    "poster", "lesson", "classroom", "document",
+    "programming", "software", "keyboard",
+    "assignment", "homework"
 }
 
 
 def contains_keyword(text, keywords):
-    words = set(re.findall(r"\b[A-Za-z]+\b", text.lower()))
+    words = set(re.findall(r"\b[a-z]+\b", text.lower()))
     return bool(words.intersection(keywords))
 
 
-def resolve_abbreviations(text):
+def simplify_medical_text(text):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Please provide non-empty medical text.")
 
-    is_non_medical = contains_keyword(
-        text, NON_MEDICAL_KEYWORDS
-    )
+    original = text.strip()
 
-    is_medical = contains_keyword(
-        text, MEDICAL_KEYWORDS
-    )
+    is_medical = contains_keyword(original, MEDICAL_KEYWORDS)
+    is_non_medical = contains_keyword(original, NON_MEDICAL_KEYWORDS)
 
-    needs_review = False
+    # Do not interpret abbreviations in clearly non-medical text.
+    if is_non_medical or not is_medical:
+        return {
+            "original_text": original,
+            "simple_english": original,
+            "simple_hindi": original,
+            "needs_review": False,
+            "review_reasons": [],
+            "possible_meanings": {}
+        }
+
     review_reasons = []
     possible_meanings = {}
 
-    # Detect ambiguous abbreviations
-    if not is_non_medical:
+    words = re.findall(r"\b[A-Za-z]+\b", original)
 
-        for word in re.findall(r"\b[A-Za-z]+\b", text):
-            abbreviation = word.upper()
+    for word in words:
+        key = word.upper()
 
-            if abbreviation in AMBIGUOUS_ABBREVIATIONS:
-                needs_review = True
+        if key in AMBIGUOUS_ABBREVIATIONS and key not in possible_meanings:
+            possible_meanings[key] = AMBIGUOUS_ABBREVIATIONS[key]
+            review_reasons.append(
+                f"Ambiguous abbreviation requires verification: {key}"
+            )
 
-                possible_meanings[abbreviation] = (
-                    AMBIGUOUS_ABBREVIATIONS[abbreviation]
-                )
+    # Retain original text if an ambiguous medical abbreviation is found.
+    if possible_meanings:
+        english = original
+    else:
+        def replace(match):
+            word = match.group(1)
+            punctuation = match.group(2)
+            expansion = ABBREVIATIONS.get(word.upper(), word)
+            return expansion + punctuation
 
-                review_reasons.append(
-                    f"Ambiguous abbreviation: {abbreviation}"
-                )
+        english = re.sub(
+            r"\b([A-Za-z]+)([.,;:!?]*)",
+            replace,
+            original
+        )
 
-    # Expand recognized abbreviations
-    def replace_match(match):
+    hindi = english
 
-        abbreviation = match.group(1).upper()
-        punctuation = match.group(2)
-
-        if (
-            is_medical
-            and not is_non_medical
-            and abbreviation in ABBREVIATIONS
-        ):
-            return ABBREVIATIONS[abbreviation] + punctuation
-
-        return match.group(0)
-
-    resolved_text = re.sub(
-        r"\b([A-Za-z]+)([.,;:!?]*)",
-        replace_match,
-        text
-    )
-
-    return (
-        resolved_text,
-        needs_review,
-        review_reasons,
-        possible_meanings
-    )
-
-
-def simplify_medical_text(text):
-
-    (
-        simple_english,
-        needs_review,
-        review_reasons,
-        possible_meanings
-    ) = resolve_abbreviations(text)
-
-    simple_hindi = simple_english
-
-    for english, hindi in HINDI_TRANSLATIONS.items():
-        simple_hindi = re.sub(
-            re.escape(english),
+    for phrase in sorted(HINDI_TRANSLATIONS, key=len, reverse=True):
+        hindi = re.sub(
+            re.escape(phrase),
+            HINDI_TRANSLATIONS[phrase],
             hindi,
-            simple_hindi,
             flags=re.IGNORECASE
         )
 
     return {
-        "original_text": text,
-        "simple_english": simple_english,
-        "simple_hindi": simple_hindi,
-        "needs_review": needs_review,
+        "original_text": original,
+        "simple_english": english,
+        "simple_hindi": hindi,
+        "needs_review": bool(review_reasons),
         "review_reasons": review_reasons,
         "possible_meanings": possible_meanings
     }
+
+
+# Compatibility with existing project imports.
+def resolve_abbreviations(text):
+    result = simplify_medical_text(text)
+    return (
+        result["simple_english"],
+        result["needs_review"],
+        result["review_reasons"],
+        result["possible_meanings"]
+    )

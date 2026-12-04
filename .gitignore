@@ -6,3 +6,10 @@ __pycache__/
 .pytest_cache/
 test_results.json
 venv_old/
+slm_env/
+venv/
+__pycache__/
+*.pyc
+.env
+models/
+data/medal_test.csv

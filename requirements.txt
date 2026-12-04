@@ -1,7 +1,9 @@
 Flask
-python-dotenv
-google-genai
 pypdf
 Pillow
 pytesseract
+torch
+transformers
+accelerate
+sentencepiece
 gunicorn
